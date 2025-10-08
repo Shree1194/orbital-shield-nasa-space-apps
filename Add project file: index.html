@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbital Shield - Ultimate UI Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            overflow: hidden;
+        }
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+        #space-canvas canvas {
+            display: block;
+        }
+        .title-glow {
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #0077ff, 0 0 40px #0077ff;
+            }
+            to {
+                text-shadow: 0 0 20px #fff, 0 0 30px #0077ff, 0 0 40px #0077ff, 0 0 50px #0077ff;
+            }
+        }
+        .sidebar-gradient {
+            background: linear-gradient(180deg, rgba(14, 32, 56, 0.9), rgba(10, 25, 41, 0.9));
+        }
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="text-white">
+
+    <div id="main-app" class="flex h-screen">
+        <!-- Sidebar (Control Panel) -->
+        <div class="w-96 sidebar-gradient backdrop-blur-md p-6 border-r border-blue-900/50 flex flex-col z-10">
+            <div class="flex justify-between items-center gap-4 mb-6">
+                 <h1 class="text-4xl font-bold font-mono title-glow">Orbital Shield</h1>
+                 <button id="about-btn" class="bg-blue-800/50 hover:bg-blue-700 transition-colors text-white font-bold w-8 h-8 rounded-full text-lg">?</button>
+            </div>
+            
+            <div class="bg-black/40 p-4 rounded-lg mb-6 font-mono text-sm space-y-2">
+                <div class="flex justify-between items-center"><span class="text-gray-400 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM4.225 7.275a.5.5 0 0 1 .217-.458 6.002 6.002 0 0 1 7.116 0 .5.5 0 0 1 .217.458v.45a.5.5 0 0 1-.217.458 6.002 6.002 0 0 1-7.116 0 .5.5 0 0 1-.217-.458v-.45zM3.65 9.42a.5.5 0 0 1 .434.254 6.001 6.001 0 0 1 7.832 0 .5.5 0 1 1-.668.746 4.999 4.999 0 0 0-6.5- .002.5.5 0 0 1-.666-.746.5.5 0 0 1 .252-.434z"/></svg>ASSETS MONITORED</span> <span id="sat-count">0</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-400 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M7.5.026C4.478.21 2.006 2.675 1.794 5.713a.5.5 0 0 0 .992.072c.18-2.51 2.22-4.515 4.714-4.695a.5.5 0 0 0 .028-.988zM14.206 10.287a.5.5 0 0 0-.992.072c-.18 2.51-2.22 4.515-4.714-4.695a.5.5 0 0 0-.028.988c3.022-.184 5.494-2.65 5.706-5.687zM8.5 15.974a.5.5 0 0 0 .474-.684 5.003 5.003 0 0 0-1.949-1.949.5.5 0 0 0-.684.474c.18 1.006.7 1.93 1.475 2.503a.5.5 0 0 0 .684-.344zM1.794 10.287c.212 3.038 2.684 5.504 5.706 5.687a.5.5 0 0 0-.028-.988c-2.494-.18-4.534-2.185-4.714-4.695a.5.5 0 0 0-.992.072zM0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm8-7a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z"/></svg>DEBRIS TRACKED</span> <span id="debris-count">0</span></div>
+                <div class="flex justify-between items-center"><span class="text-gray-400 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.5 1.5A.5.5 0 0 1 9 2v4.5a.5.5 0 0 1-1 0V2a.5.5 0 0 1 .5-.5zM6 6a.5.5 0 0 1 .5.5v2.086a.5.5 0 0 1-.146.353l-1.854 1.854a.5.5 0 0 1-.708-.708L5.5 8.207V6.5A.5.5 0 0 1 6 6zm4 0a.5.5 0 0 1 .5.5v2.086a.5.5 0 0 1-.146.353l-1.854 1.854a.5.5 0 0 1-.708-.708L9.5 8.207V6.5a.5.5 0 0 1 .5-.5z"/><path d="M11 13a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>ACTIVE THREATS</span> <span id="threat-count" class="text-red-400 font-bold text-base">0</span></div>
+            </div>
+
+            <div class="flex-grow">
+                <label class="font-mono text-gray-400 text-sm">SELECT ASSET</label>
+                <div id="satellite-list" class="bg-black/40 p-2 rounded-lg mt-2 space-y-2 max-h-60 overflow-y-auto">
+                    <!-- Satellite buttons -->
+                </div>
+            </div>
+
+            <div id="action-panel" class="hidden">
+                <h3 class="text-lg font-bold">Actions for <span id="selected-sat-name"></span></h3>
+                <button id="calculate-risk-btn" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 p-3 rounded-lg mt-2 font-bold transition-all shadow-lg hover:shadow-emerald-500/50 flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.534 7.034a.5.5 0 0 1 0 .932l-6.5 3.5a.5.5 0 0 1-.767-.434V3.967a.5.5 0 0 1 .767-.434l6.5 3.5zM4 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm8-5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>
+                    Calculate Collision Risk
+                </button>
+                <div id="results-panel" class="hidden mt-4 bg-black/40 p-4 rounded-lg">
+                    <p class="text-xl font-mono">RISK SCORE: <span id="risk-score" class="font-bold">0%</span></p>
+                    <button id="deploy-drones-btn" class="w-full bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 p-3 rounded-lg mt-4 font-bold transition-all shadow-lg hover:shadow-rose-500/50 hidden flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/></svg>
+                        DEPLOY COLLECTOR DRONES
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-blue-900/50">
+                <label class="font-mono text-gray-400 text-sm">MISSION LOG</label>
+                <div id="mission-log" class="bg-black/40 p-2 rounded-lg mt-2 h-24 font-mono text-xs text-emerald-400 overflow-y-auto">
+                </div>
+            </div>
+        </div>
+
+        <!-- 3D Space Canvas -->
+        <div id="space-canvas" class="flex-grow absolute top-0 left-0 w-full h-full"></div>
+    </div>
+
+    <!-- Business Model Modal -->
+    <div id="about-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-center">
+        <div class="sidebar-gradient w-full max-w-2xl p-8 rounded-lg border border-blue-800/50 shadow-2xl">
+            <h2 class="text-3xl font-bold font-mono title-glow mb-4">Our Business Model</h2>
+            <p class="text-gray-300 mb-4">
+                <strong>Orbital Shield</strong> provides a critical "Cleaning-as-a-Service" (OCaaS) for the rapidly growing Low Earth Orbit (LEO) economy. We protect multi-billion dollar satellite constellations from the existential threat of space debris.
+            </p>
+            <div class="space-y-3 text-gray-200">
+                <p><strong>1. Predictive Risk Analysis:</strong> We use live tracking data and proprietary algorithms to predict high-risk collision zones before they become a threat.</p>
+                <p><strong>2. On-Demand Debris Removal:</strong> Our core technology involves swarms of autonomous collector drones and electrodynamic tethers that can be deployed to safely capture and de-orbit identified threats.</p>
+                <p><strong>3. Revenue Model:</strong> We operate on a B2B subscription model. Satellite operators pay a recurring fee per asset for continuous monitoring, risk analysis, and on-demand cleaning services.</p>
+                <p><strong>Target Market:</strong> Our primary customers are commercial satellite operators (e.g., Starlink, OneWeb, Amazon Kuiper), insurance providers, and national space agencies.</p>
+            </div>
+            <button id="close-modal-btn" class="mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg float-right">Close</button>
+        </div>
+    </div>
+    
+    <!-- Moved scripts to the end of body for fixing loading issues -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        // --- CONFIGURATION ---
+        const SATELLITE_COUNT = 5;
+        const DEBRIS_COUNT = 150;
+        const THREAT_RADIUS_3D = 3;
+
+        // --- DOM ELEMENTS ---
+        const spaceCanvas = document.getElementById('space-canvas');
+        const satCountEl = document.getElementById('sat-count');
+        const debrisCountEl = document.getElementById('debris-count');
+        const threatCountEl = document.getElementById('threat-count');
+        const satelliteListEl = document.getElementById('satellite-list');
+        const actionPanelEl = document.getElementById('action-panel');
+        const selectedSatNameEl = document.getElementById('selected-sat-name');
+        const calculateRiskBtn = document.getElementById('calculate-risk-btn');
+        const resultsPanelEl = document.getElementById('results-panel');
+        const riskScoreEl = document.getElementById('risk-score');
+        const deployDronesBtn = document.getElementById('deploy-drones-btn');
+        const missionLogEl = document.getElementById('mission-log');
+        const aboutBtn = document.getElementById('about-btn');
+        const aboutModal = document.getElementById('about-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+
+        // --- STATE ---
+        let satellites = [];
+        let debris = [];
+        let selectedSatId = null;
+        let threats = [];
+
+        // --- THREE.JS SETUP ---
+        let scene, camera, renderer, earth, stars, controls, clouds, atmosphere;
+
+        function initThreeJS() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+            camera.position.z = 30;
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            spaceCanvas.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.minDistance = 15;
+            controls.maxDistance = 100;
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
+            scene.add(ambientLight);
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);
+            directionalLight.position.set(100, 10, -50);
+            scene.add(directionalLight);
+
+            const textureLoader = new THREE.TextureLoader();
+            
+            const earthGeometry = new THREE.SphereGeometry(10, 64, 64);
+            const earthMaterial = new THREE.MeshPhongMaterial({
+                map: textureLoader.load('https://unpkg.com/three-globe@2.27.2/example/img/earth-day.jpg'),
+                specularMap: textureLoader.load('https://unpkg.com/three-globe@2.27.2/example/img/earth-water.png'),
+                shininess: 10,
+            });
+            earth = new THREE.Mesh(earthGeometry, earthMaterial);
+            scene.add(earth);
+
+            const atmosphereGeometry = new THREE.SphereGeometry(10.3, 64, 64);
+            const atmosphereMaterial = new THREE.ShaderMaterial({
+                vertexShader: `
+                    varying vec3 vertexNormal;
+                    void main() {
+                        vertexNormal = normalize(normalMatrix * normal);
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                    }
+                `,
+                fragmentShader: `
+                    varying vec3 vertexNormal;
+                    void main() {
+                        float intensity = pow(0.6 - dot(vertexNormal, vec3(0,0,1.0)), 2.0);
+                        gl_FragColor = vec4(0.3, 0.6, 1.0, 1.0) * intensity;
+                    }
+                `,
+                blending: THREE.AdditiveBlending,
+                side: THREE.BackSide
+            });
+            atmosphere = new THREE.Mesh(atmosphereGeometry, atmosphereMaterial);
+            scene.add(atmosphere);
+
+            const cloudGeometry = new THREE.SphereGeometry(10.05, 64, 64);
+            const cloudMaterial = new THREE.MeshStandardMaterial({
+                map: textureLoader.load('https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/clouds_2k.jpg'),
+                transparent: true,
+                opacity: 0.2
+            });
+            clouds = new THREE.Mesh(cloudGeometry, cloudMaterial);
+            scene.add(clouds);
+
+            const starGeometry = new THREE.BufferGeometry();
+            const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.1 });
+            const starVertices = [];
+            for (let i = 0; i < 15000; i++) {
+                const x = (Math.random() - 0.5) * 2000;
+                const y = (Math.random() - 0.5) * 2000;
+                const z = (Math.random() - 0.5) * 2000;
+                if(new THREE.Vector3(x,y,z).length() > 200) starVertices.push(x, y, z);
+            }
+            starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+            stars = new THREE.Points(starGeometry, starMaterial);
+            scene.add(stars);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        function addLog(message) {
+            missionLogEl.innerHTML += `<p class="animate-pulse">${`> ${message}`}</p>`;
+            setTimeout(() => {
+                if(missionLogEl.lastChild) missionLogEl.lastChild.classList.remove('animate-pulse');
+            }, 1000);
+            missionLogEl.scrollTop = missionLogEl.scrollHeight;
+        }
+
+        function initialize() {
+            const satGeometry = new THREE.BoxGeometry(0.8, 0.3, 0.1);
+            for (let i = 0; i < SATELLITE_COUNT; i++) {
+                const material = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.9, roughness: 0.1 });
+                const mesh = new THREE.Mesh(satGeometry, material);
+                const sat = { id: `sat-${i}`, name: `Starlink-${1000 + i}`, mesh, radius: 12 + Math.random() * 2, speed: Math.random() * 0.005 + 0.002, angle: Math.random() * Math.PI * 2, inclination: (Math.random() - 0.5) * 0.5 };
+                scene.add(sat.mesh);
+                satellites.push(sat);
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-2 rounded-md bg-gray-800 hover:bg-blue-600 transition-colors border border-gray-700';
+                btn.textContent = sat.name;
+                btn.onclick = () => selectSatellite(sat.id);
+                satelliteListEl.appendChild(btn);
+            }
+
+            const debrisGeometry = new THREE.SphereGeometry(0.05, 8, 8);
+            for (let i = 0; i < DEBRIS_COUNT; i++) {
+                const material = new THREE.MeshStandardMaterial({ color: 0xef4444, transparent: true, opacity: 0.7, roughness: 0.8 });
+                const mesh = new THREE.Mesh(debrisGeometry, material);
+                const d = { id: `debris-${i}`, mesh, radius: 11 + Math.random() * 5, speed: Math.random() * 0.006 + 0.001, angle: Math.random() * Math.PI * 2, inclination: (Math.random() - 0.5) * Math.PI };
+                scene.add(d.mesh);
+                debris.push(d);
+            }
+            satCountEl.textContent = satellites.length;
+            debrisCountEl.textContent = debris.length;
+            addLog("3D System Initialized. All objects in orbit.");
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            satellites.forEach(sat => {
+                sat.angle += sat.speed;
+                sat.mesh.position.x = sat.radius * Math.cos(sat.angle);
+                sat.mesh.position.y = sat.radius * Math.sin(sat.angle) * Math.cos(sat.inclination);
+                sat.mesh.position.z = sat.radius * Math.sin(sat.angle) * Math.sin(sat.inclination);
+                if (earth) sat.mesh.lookAt(earth.position);
+                sat.mesh.rotateY(Math.PI / 2);
+            });
+            debris.forEach(d => {
+                d.angle += d.speed;
+                d.mesh.position.x = d.radius * Math.cos(d.angle);
+                d.mesh.position.y = d.radius * Math.sin(d.angle) * Math.cos(d.inclination);
+                d.mesh.position.z = d.radius * Math.sin(d.angle) * Math.sin(d.inclination);
+            });
+            
+            if (earth) earth.rotation.y += 0.0005;
+            if (clouds) clouds.rotation.y += 0.0006;
+            if (stars) stars.rotation.y += 0.0001;
+            
+            if (controls) controls.update();
+            if (renderer) renderer.render(scene, camera);
+        }
+
+        function selectSatellite(id) {
+            selectedSatId = id;
+            const sat = satellites.find(s => s.id === id);
+            satellites.forEach(s => s.mesh.material.color.set(0xcccccc));
+            sat.mesh.material.color.set(0xfacc15);
+            actionPanelEl.classList.remove('hidden');
+            selectedSatNameEl.textContent = sat.name;
+            resultsPanelEl.classList.add('hidden');
+            deployDronesBtn.classList.add('hidden');
+            resetThreats();
+            addLog(`Asset selected: ${sat.name}`);
+        }
+        
+        function resetThreats() {
+            threats.forEach(t => t.mesh.material.color.set(0xef4444));
+            threats = [];
+            threatCountEl.textContent = 0;
+        }
+
+        calculateRiskBtn.onclick = function() {
+            if (!selectedSatId) return;
+            const selectedSat = satellites.find(s => s.id === selectedSatId);
+            addLog(`Calculating risk for ${selectedSat.name}...`);
+            resetThreats();
+            debris.forEach(d => {
+                if (selectedSat.mesh.position.distanceTo(d.mesh.position) <= THREAT_RADIUS_3D) {
+                    threats.push(d);
+                    d.mesh.material.color.set(0xf97316);
+                }
+            });
+            const risk = (threats.length / debris.length) * 100;
+            riskScoreEl.textContent = `${risk.toFixed(2)}%`;
+            if (risk > 10) riskScoreEl.className = 'font-bold text-red-400';
+            else if (risk > 2) riskScoreEl.className = 'font-bold text-yellow-400';
+            else riskScoreEl.className = 'font-bold text-emerald-400';
+            threatCountEl.textContent = threats.length;
+            resultsPanelEl.classList.remove('hidden');
+            if(threats.length > 0) deployDronesBtn.classList.remove('hidden');
+        }
+
+        deployDronesBtn.onclick = function() {
+            addLog(`Deploying collector drones...`);
+            deployDronesBtn.textContent = 'NEUTRALIZING...';
+            deployDronesBtn.disabled = true;
+            setTimeout(() => {
+                threats.forEach(d => scene.remove(d.mesh));
+                debris = debris.filter(d => !threats.find(t => t.id === d.id));
+                resetThreats();
+                debrisCountEl.textContent = debris.length;
+                riskScoreEl.textContent = '0.00%';
+                riskScoreEl.className = 'font-bold text-emerald-400';
+                addLog('Threats neutralized. Orbital path clear.');
+                deployDronesBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/></svg> DEPLOY COLLECTOR DRONES';
+                deployDronesBtn.disabled = false;
+                deployDronesBtn.classList.add('hidden');
+            }, 2000);
+        }
+
+        aboutBtn.onclick = () => aboutModal.classList.remove('hidden');
+        closeModalBtn.onclick = () => aboutModal.classList.add('hidden');
+
+        // --- START THE APPLICATION ---
+        initThreeJS();
+        initialize();
+        animate();
+    </script>
+</body>
+</html>
+
